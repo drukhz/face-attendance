@@ -32,6 +32,11 @@ python download_models.py      # downloads face-api.js + model files into static
 
 ## Run
 
+**Easiest:** double-click **`start.bat`**. It starts the server and opens the dashboard in your browser.
+Keep its black window open while you use the app, and close the window to stop it.
+
+Or from a terminal:
+
 ```powershell
 .\venv\Scripts\activate
 python app.py            # serves http AND https on port 5000 (see server.py)
