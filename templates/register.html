@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_hero, camera_box %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+{{ page_hero('bi-person-plus-fill', 'Register a new person',
+   'Fill in the details and capture 5 photos from different angles so the system can recognise this person accurately.',
+   ['Enter personal details', 'Capture 5 face angles', 'Save registration']) }}
+
+<div class="row g-3 g-lg-4">
+  <!-- Step 1: details -->
+  <div class="col-lg-5">
+    <div class="card app-card h-100">
+      <div class="card-body p-3 p-md-4">
+        <h2 class="step-title"><span class="step-num">1</span> Personal details</h2>
+        <form id="regForm" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="full_name">Full name <span class="text-danger">*</span></label>
+            <div class="input-group input-group-lg">
+              <span class="input-group-text"><i class="bi bi-person"></i></span>
+              <input class="form-control" id="full_name" name="full_name" required placeholder="e.g. Aisha Khan">
+            </div>
+            <div class="invalid-feedback d-block small" data-for="full_name"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="roll_id">Roll / Employee ID <span class="text-danger">*</span></label>
+            <div class="input-group input-group-lg">
+              <span class="input-group-text"><i class="bi bi-person-vcard"></i></span>
+              <input class="form-control" id="roll_id" name="roll_id" required placeholder="e.g. CS-2026-014">
+            </div>
+            <div class="invalid-feedback d-block small" data-for="roll_id"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="department">Department</label>
+            <div class="input-group input-group-lg">
+              <span class="input-group-text"><i class="bi bi-building"></i></span>
+              <input class="form-control" id="department" name="department" list="deptList"
+                     placeholder="e.g. Computer Science">
+              <datalist id="deptList">
+                <option>Computer Science</option><option>Information Technology</option>
+                <option>Electronics</option><option>Mechanical</option><option>Civil</option>
+                <option>Administration</option>
+              </datalist>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label" for="email">Email</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input class="form-control" id="email" name="email" type="email" placeholder="name@college.edu">
+              </div>
+              <div class="invalid-feedback d-block small" data-for="email"></div>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="phone">Phone</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                <input class="form-control" id="phone" name="phone" type="tel" inputmode="tel"
+                       pattern="[0-9+\-\s]{7,15}" placeholder="+91 98765 43210">
+              </div>
+              <div class="invalid-feedback d-block small" data-for="phone"></div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: capture -->
+  <div class="col-lg-7">
+    <div class="card app-card">
+      <div class="card-body p-3 p-md-4">
+        <h2 class="step-title"><span class="step-num">2</span> Capture face photos</h2>
+
+        <!-- angle instruction -->
+        <div class="angle-guide" id="angleGuide">
+          <div class="head-illus" id="headIllus"><i class="bi bi-person-fill"></i><i class="bi arrow" id="headArrow"></i></div>
+          <div>
+            <div class="small text-muted fw-medium" id="angleStep">Photo 1 of 5</div>
+            <div class="angle-title" id="angleTitle">Look straight at the camera</div>
+            <div class="small text-muted" id="angleHint">Keep your face inside the oval.</div>
+          </div>
+        </div>
+
+        {{ camera_box('cam', guide=True) }}
+
+        <div class="steady-bar mt-2"><div id="steadyFill"></div></div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+          <button class="btn btn-primary btn-lg flex-grow-1" id="captureBtn" disabled>
+            <i class="bi bi-camera-fill"></i> Capture photo
+          </button>
+          <div class="form-check form-switch ms-1">
+            <input class="form-check-input" type="checkbox" id="autoCapture" checked>
+            <label class="form-check-label small" for="autoCapture">Auto-capture when steady</label>
+          </div>
+        </div>
+
+        <div class="thumbs mt-3" id="thumbs"></div>
+      </div>
+    </div>
+
+    <!-- Step 3: save -->
+    <div class="card app-card mt-3 mt-lg-4">
+      <div class="card-body p-3 p-md-4 d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+        <div class="flex-grow-1">
+          <h2 class="step-title mb-1"><span class="step-num">3</span> Save registration</h2>
+          <div class="small text-muted" id="saveHint">Capture all 5 photos to continue.</div>
+        </div>
+        <button class="btn btn-success btn-lg px-4" id="saveBtn" disabled>
+          <i class="bi bi-check2-circle"></i> Register
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- success modal -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content text-center p-4 border-0 rounded-4">
+      <div class="success-burst mx-auto mb-3"><i class="bi bi-check-lg"></i></div>
+      <img id="successPhoto" class="avatar-xl mx-auto mb-3" alt="">
+      <h4 class="fw-semibold mb-1" id="successName"></h4>
+      <div class="text-muted mb-3" id="successMeta"></div>
+      <p class="mb-4">Registered successfully! They can now log in with their face.</p>
+      <div class="d-flex gap-2 justify-content-center flex-wrap">
+        <button class="btn btn-outline-primary" data-bs-dismiss="modal"><i class="bi bi-person-plus"></i> Register another</button>
+        <a class="btn btn-success" href="{{ url_for('login') }}"><i class="bi bi-box-arrow-in-right"></i> Go to Login</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/face-api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+<script src="{{ url_for('static', filename='js/register.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env
+
+# Personal data - never commit
+attendance.db
+*.db
+static/faces/
+
+# Downloaded by download_models.py
+static/models/
+static/vendor/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

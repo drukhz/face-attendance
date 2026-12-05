@@ -1,0 +1,49 @@
+{# Page header with icon, title, description and numbered steps #}
+{% macro page_hero(icon, title, text, steps) %}
+<section class="hero mb-3 mb-md-4">
+  <div class="hero-icon"><i class="bi {{ icon }}"></i></div>
+  <div class="flex-grow-1">
+    <h1 class="hero-title">{{ title }}</h1>
+    <p class="hero-text mb-2">{{ text }}</p>
+    <ol class="hero-steps">
+      {% for s in steps %}<li><span>{{ loop.index }}</span>{{ s }}</li>{% endfor %}
+    </ol>
+  </div>
+</section>
+{% endmacro %}
+
+{# Camera box: live video + overlay canvas + permission / loading / error screens #}
+{% macro camera_box(id='cam', guide=False) %}
+<div class="camera-wrap {% if guide %}with-guide{% endif %}" id="{{ id }}-wrap" data-state="loading">
+  <video id="{{ id }}-video" autoplay muted playsinline></video>
+  <canvas id="{{ id }}-overlay" class="cam-overlay"></canvas>
+  {% if guide %}<div class="face-guide"></div>{% endif %}
+
+  <div class="cam-pill" id="{{ id }}-pill"><span class="dot"></span><span class="txt">Starting…</span></div>
+
+  <!-- loading -->
+  <div class="cam-screen" data-show="loading">
+    <div class="spinner-border" role="status"></div>
+    <p class="mt-3 mb-0 fw-medium" data-role="loading-text">Loading face recognition models…</p>
+  </div>
+
+  <!-- ask for permission -->
+  <div class="cam-screen" data-show="permission">
+    <div class="cam-screen-icon"><i class="bi bi-camera-video-fill"></i></div>
+    <h5 class="fw-semibold">Allow camera access</h5>
+    <p class="small opacity-75 mb-3">We use your camera only to detect your face.<br>
+      Nothing is uploaded except the photos you capture during registration.</p>
+    <button class="btn btn-light btn-lg px-4" data-action="allow"><i class="bi bi-camera"></i> Turn on camera</button>
+    <p class="small opacity-75 mt-3 mb-0">Your browser will ask — tap <b>Allow</b>.</p>
+  </div>
+
+  <!-- error -->
+  <div class="cam-screen" data-show="error">
+    <div class="cam-screen-icon error"><i class="bi bi-camera-video-off-fill"></i></div>
+    <h5 class="fw-semibold" data-role="error-title">Camera problem</h5>
+    <p class="small opacity-75 mb-2" data-role="error-text"></p>
+    <ul class="small text-start opacity-75 mb-3" data-role="error-tips"></ul>
+    <button class="btn btn-light px-4" data-action="retry"><i class="bi bi-arrow-clockwise"></i> Retry</button>
+  </div>
+</div>
+{% endmacro %}

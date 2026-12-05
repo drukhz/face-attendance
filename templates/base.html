@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <title>{% block title %}FaceAttend{% endblock %} · FaceAttend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body class="page-{{ active }}" data-mode="{{ mode|default('') }}">
+
+<nav class="navbar navbar-expand-md app-nav sticky-top">
+  <div class="container-xl">
+    <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+      <span class="brand-logo"><i class="bi bi-person-bounding-box"></i></span>
+      Face<b>Attend</b>
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-label="Toggle navigation">
+      <i class="bi bi-list fs-2"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto gap-md-1">
+        <li class="nav-item"><a class="nav-link nav-register {% if active=='register' %}active{% endif %}"
+            href="{{ url_for('register') }}"><i class="bi bi-person-plus-fill"></i> Register</a></li>
+        <li class="nav-item"><a class="nav-link nav-login {% if active=='login' %}active{% endif %}"
+            href="{{ url_for('login') }}"><i class="bi bi-box-arrow-in-right"></i> Login</a></li>
+        <li class="nav-item"><a class="nav-link nav-logout {% if active=='logout' %}active{% endif %}"
+            href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+        <li class="nav-item"><a class="nav-link nav-dashboard {% if active=='dashboard' %}active{% endif %}"
+            href="{{ url_for('dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="container-xl py-3 py-md-4">
+  {% block content %}{% endblock %}
+</main>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastArea"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

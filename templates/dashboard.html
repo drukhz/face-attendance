@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- ===== Hero banner ===== -->
+<section class="dash-hero mb-3 mb-md-4">
+  <div class="dash-hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="dash-hero-main">
+    <div class="dash-hero-greet">
+      <div class="dash-greet-icon" id="greetIcon"><i class="bi bi-sun-fill"></i></div>
+      <div>
+        <div class="dash-greet-text" id="greetText">Hello!</div>
+        <h1 class="dash-hero-title">Attendance Dashboard</h1>
+        <div class="dash-hero-date" id="dateLabel">Today</div>
+      </div>
+    </div>
+    <div class="dash-clock">
+      <div class="dash-clock-time" id="clockTime">--:--</div>
+      <div class="dash-clock-sub"><span class="live-dot"></span> <span id="lastUpdated">Live</span></div>
+    </div>
+  </div>
+  <div class="dash-hero-controls">
+    <div class="date-nav">
+      <button class="btn-glass" id="prevDay" title="Previous day" aria-label="Previous day"><i class="bi bi-chevron-left"></i></button>
+      <label class="date-pill">
+        <i class="bi bi-calendar3"></i>
+        <input type="date" id="datePicker" aria-label="Select date">
+      </label>
+      <button class="btn-glass" id="nextDay" title="Next day" aria-label="Next day"><i class="bi bi-chevron-right"></i></button>
+    </div>
+    <button class="btn-glass" id="todayBtn"><i class="bi bi-calendar-check"></i> Today</button>
+    <button class="btn-glass" id="refreshBtn" title="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+    <a class="btn-white" id="exportBtn" href="#"><i class="bi bi-download"></i> Export CSV</a>
+  </div>
+</section>
+
+<!-- ===== KPI tiles ===== -->
+<div class="row g-3 mb-3 mb-md-4">
+  <div class="col-6 col-xl-3">
+    <div class="kpi kpi-total">
+      <div class="kpi-top"><div class="kpi-icon"><i class="bi bi-people-fill"></i></div><span class="kpi-tag">All</span></div>
+      <div class="kpi-value" id="statTotal">–</div>
+      <div class="kpi-label">Registered users</div>
+      <div class="kpi-foot" id="statTotalFoot">&nbsp;</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="kpi kpi-in">
+      <div class="kpi-top"><div class="kpi-icon"><i class="bi bi-box-arrow-in-right"></i></div><span class="kpi-tag" id="statInTag"><span class="live-dot"></span> Live</span></div>
+      <div class="kpi-value" id="statIn">–</div>
+      <div class="kpi-label" id="statInLabel">Currently logged in</div>
+      <div class="kpi-bar"><div id="barIn"></div></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="kpi kpi-out">
+      <div class="kpi-top"><div class="kpi-icon"><i class="bi bi-box-arrow-right"></i></div><span class="kpi-tag">Done</span></div>
+      <div class="kpi-value" id="statOut">–</div>
+      <div class="kpi-label">Logged out</div>
+      <div class="kpi-bar"><div id="barOut"></div></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="kpi kpi-absent">
+      <div class="kpi-top"><div class="kpi-icon"><i class="bi bi-person-x-fill"></i></div><span class="kpi-tag">Missing</span></div>
+      <div class="kpi-value" id="statAbsent">–</div>
+      <div class="kpi-label">Absent</div>
+      <div class="kpi-bar"><div id="barAbsent"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Live now + attendance ring ===== -->
+<div class="row g-3 mb-3 mb-md-4">
+  <div class="col-lg-8">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title"><span class="panel-ico ico-green"><i class="bi bi-broadcast"></i></span> <span id="liveTitle">Live now</span></h2>
+          <p class="panel-sub" id="liveSub">People who are logged in right now, with time counting up.</p>
+        </div>
+        <span class="count-chip" id="liveCount">0</span>
+      </div>
+      <div class="live-strip" id="liveStrip"></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title"><span class="panel-ico ico-indigo"><i class="bi bi-pie-chart-fill"></i></span> Attendance</h2>
+          <p class="panel-sub">Status of every registered person.</p>
+        </div>
+      </div>
+      <div class="ring-wrap">
+        <div class="ring-box"><canvas id="statusChart" aria-label="Attendance status doughnut chart" role="img"></canvas>
+          <div class="ring-center"><div class="ring-pct" id="ringPct">0%</div><div class="ring-cap">present</div></div>
+        </div>
+        <ul class="legend-list" id="statusLegend"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Charts ===== -->
+<div class="row g-3 mb-3 mb-md-4">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title"><span class="panel-ico ico-blue"><i class="bi bi-hourglass-split"></i></span> Time logged in per person</h2>
+          <p class="panel-sub">Hours on the selected day · people still logged in count up to now.</p>
+        </div>
+      </div>
+      <div class="chart-box" id="hoursBox"><canvas id="hoursChart" role="img" aria-label="Hours logged in per person"></canvas></div>
+      <div class="empty-state d-none" id="hoursEmpty">
+        <div class="empty-ico"><i class="bi bi-bar-chart-line"></i></div>
+        <div class="fw-semibold">No attendance on this date</div>
+        <div class="small text-muted">Open the <a href="/login">Login page</a> and look at the camera to start.</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title"><span class="panel-ico ico-violet"><i class="bi bi-graph-up-arrow"></i></span> Last 7 days</h2>
+          <p class="panel-sub">People present each day.</p>
+        </div>
+      </div>
+      <div class="chart-box chart-box-md"><canvas id="trendChart" role="img" aria-label="People present over the last 7 days"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel mb-3 mb-md-4">
+  <div class="panel-head">
+    <div>
+      <h2 class="panel-title"><span class="panel-ico ico-amber"><i class="bi bi-clock-fill"></i></span> Login times</h2>
+      <p class="panel-sub">How many people logged in during each hour.</p>
+    </div>
+  </div>
+  <div class="row g-3 align-items-center">
+    <div class="col-lg-8"><div class="chart-box chart-box-md"><canvas id="arrivalChart" role="img" aria-label="Logins per hour"></canvas></div></div>
+    <div class="col-lg-4"><div class="highlights" id="highlights"></div></div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3 mb-md-4">
+  <div class="col-12">
+    <div class="panel h-100">
+      <div class="panel-head flex-wrap gap-2">
+        <div class="me-auto">
+          <h2 class="panel-title"><span class="panel-ico ico-blue"><i class="bi bi-table"></i></span> Attendance records</h2>
+          <p class="panel-sub" id="recordsSub">Everyone registered on this date.</p>
+        </div>
+      </div>
+      <div class="table-tools">
+        <div class="search-pill">
+          <i class="bi bi-search"></i>
+          <input id="searchBox" placeholder="Search name, ID, department" aria-label="Search">
+        </div>
+        <div class="seg" id="statusFilter" role="group" aria-label="Filter by status">
+          <button class="active" data-f="">All</button>
+          <button data-f="logged_in">In</button>
+          <button data-f="logged_out">Out</button>
+          <button data-f="absent">Absent</button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle att-table mb-0">
+          <thead>
+            <tr><th>Person</th><th>Login</th><th>Logout</th><th>Time logged in</th><th>Status</th></tr>
+          </thead>
+          <tbody id="attBody">
+            <tr><td colspan="5" class="text-center text-muted py-4">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Registered users ===== -->
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h2 class="panel-title"><span class="panel-ico ico-indigo"><i class="bi bi-person-lines-fill"></i></span> Registered users
+        <span class="count-chip ms-1" id="userCount">0</span></h2>
+      <p class="panel-sub">Everyone the system can recognise.</p>
+    </div>
+    <a class="btn btn-primary btn-sm px-3" href="{{ url_for('register') }}"><i class="bi bi-plus-lg"></i> Add person</a>
+  </div>
+  <div class="row g-3" id="userGrid"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
