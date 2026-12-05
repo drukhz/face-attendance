@@ -179,7 +179,9 @@
     const shorten = s => (typeof s === 'string' && s.length > 16 ? s.slice(0, 15) + '…' : s);
     const catAxis = { stacked, grid: { display: false }, border: { color: AXIS },
       ticks: { padding: 6, maxRotation: 0, autoSkip: true, autoSkipPadding: 8,
-        callback(v) { return shorten(this.getLabelForValue(v)); } } };
+        callback(v) { return shorten(this.getLabelForValue(v)); } },
+      // Chart.js measures the name column a few px too narrow, clipping the first letter
+      afterFit(scale) { if (horizontal) scale.width += 10; } };
     return {
       indexAxis: horizontal ? 'y' : 'x', maintainAspectRatio: false, animation: { duration: 500 },
       layout: { padding: { left: 12, right: 8 } },
@@ -351,6 +353,12 @@
       load();
     } catch (err) { App.toast(err.message, 'danger'); }
   });
+
+  // Charts measure label widths when drawn. If the Poppins web font arrives later,
+  // redraw them so long names aren't clipped. Never wait for it (slow mobile data).
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => Object.values(charts).forEach(c => c.update('none')));
+  }
 
   tickClock();
   load();
