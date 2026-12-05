@@ -375,11 +375,15 @@ def lan_ip():
 if __name__ == "__main__":
     init_db()
     os.makedirs(FACES_DIR, exist_ok=True)
-    use_http = "--http" in sys.argv
-    scheme = "http" if use_http else "https"
-    print("\n  Face Attendance System is running:")
-    print(f"    On this laptop : {scheme}://localhost:5000")
-    if not use_http:
-        print(f"    On your phone  : https://{lan_ip()}:5000   (same Wi-Fi, accept the certificate warning)")
-    print()
-    app.run(host="0.0.0.0", port=5000, debug=False, ssl_context=None if use_http else "adhoc")
+    ip = lan_ip()
+    print("\n  Face Attendance System is running  (http and https both work on port 5000)\n")
+    print("    On this laptop : http://localhost:5000/dashboard")
+    print(f"    On your phone  : https://{ip}:5000/login   (same Wi-Fi, accept the certificate warning)\n")
+    for page in ("register", "login", "logout", "dashboard"):
+        print(f"      {page:<10} http://localhost:5000/{page:<10}  https://{ip}:5000/{page}")
+    print("\n  Press Ctrl+C to stop.\n")
+    if "--http" in sys.argv:   # old plain-HTTP-only mode, kept for compatibility
+        app.run(host="0.0.0.0", port=5000, debug=False)
+    else:
+        from server import serve
+        serve(app, port=5000)

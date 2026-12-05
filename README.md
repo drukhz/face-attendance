@@ -34,11 +34,10 @@ python download_models.py      # downloads face-api.js + model files into static
 
 ```powershell
 .\venv\Scripts\activate
-python app.py            # HTTPS: needed to use the camera from a phone
-python app.py --http     # plain HTTP: fine on the laptop itself (http://localhost:5000)
+python app.py            # serves http AND https on port 5000 (see server.py)
 ```
 
-- **Laptop:** open `https://localhost:5000` (or `http://localhost:5000` with `--http`).
+- **Laptop:** open `http://localhost:5000/dashboard` (`https://localhost:5000` works too).
 - **Phone:** connect to the same Wi-Fi and open the `https://<laptop-IP>:5000` address printed in the terminal.
   The browser warns about the certificate because it is self-signed: tap **Advanced → Proceed**, then **Allow** the camera.
   If the phone can't connect, allow Python through Windows Firewall (private networks).
